@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+                <style></style>
+            </head>
+            <body>
+                
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير التشغيل</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&amp;display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:'Cairo',sans-serif;
+    background:#0b1220;
+    color:#fff;
+}
+
+.header{
+    padding:15px;
+    background:#111827;
+    font-size:20px;
+    font-weight:900;
+}
+
+.container{
+    padding:15px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.card{
+    background:#1f2937;
+    padding:15px;
+    border-radius:10px;
+    text-align:center;
+}
+
+.card h2{
+    margin:0;
+    color:#60a5fa;
+}
+
+.list .item{
+    background:#1f2937;
+    padding:15px;
+    margin-bottom:10px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.list .item:hover{
+    background:#374151;
+}
+
+.popup{
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    background:rgba(0,0,0,0.7);
+    display:none;
+    align-items:center;
+    justify-content:center;
+}
+
+.popup-content{
+    background:#111827;
+    padding:20px;
+    width:90%;
+    max-width:500px;
+    border-radius:15px;
+}
+
+.close{
+    float:left;
+    cursor:pointer;
+    color:red;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+td,th{
+    padding:8px;
+    border-bottom:1px solid #333;
+    text-align:center;
+}
+
+</style>
+
+
+
+
+<div class="header">📊 تقرير التشغيل</div>
+
+<div class="container">
+
+<div class="cards">
+    <div class="card">
+        <div>إجمالي الجهات</div>
+        <h2 id="totalClients">2</h2>
+    </div>
+
+    <div class="card">
+        <div>الرصيد الكلي</div>
+        <h2 id="totalBalance">220</h2>
+    </div>
+</div>
+
+<div class="list" id="list"><div class="item">
+            <b>أحمد</b><br>
+            الرصيد: 120
+        </div><div class="item">
+            <b>محمد</b><br>
+            الرصيد: 100
+        </div></div>
+
+</div>
+
+<div class="popup" id="popup">
+    <div class="popup-content">
+        <span class="close" onclick="closePopup()">✖</span>
+        <h3 id="name"></h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>التاريخ</th>
+                    <th>وارد</th>
+                    <th>منصرف</th>
+                    <th>رصيد</th>
+                </tr>
+            </thead>
+            <tbody id="details"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+
+// 🔥 داتا تجريبية (استبدلها بـ API)
+let data = {
+    "أحمد": [
+        {date:"1-5", in:100, out:20},
+        {date:"2-5", in:50, out:10}
+    ],
+    "محمد": [
+        {date:"1-5", in:200, out:100}
+    ]
+};
+
+let totalBalance = 0;
+let totalClients = 0;
+
+function render(){
+
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    totalBalance = 0;
+    totalClients = 0;
+
+    for(let name in data){
+
+        let rows = data[name];
+        let balance = 0;
+
+        rows.forEach(r=>{
+            balance += r.in - r.out;
+        });
+
+        if(balance === 0) continue;
+
+        totalClients++;
+        totalBalance += balance;
+
+        let div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+            <b>${name}</b><br>
+            الرصيد: ${balance}
+        `;
+
+        div.onclick = ()=>openPopup(name);
+
+        list.appendChild(div);
+    }
+
+    document.getElementById("totalClients").innerText = totalClients;
+    document.getElementById("totalBalance").innerText = totalBalance;
+}
+
+function openPopup(name){
+
+    let rows = data[name];
+    let tbody = document.getElementById("details");
+    tbody.innerHTML = "";
+
+    let running = 0;
+
+    rows.forEach(r=>{
+        running += r.in - r.out;
+
+        let tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${r.date}</td>
+            <td>${r.in}</td>
+            <td>${r.out}</td>
+            <td>${running}</td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById("name").innerText = name;
+    document.getElementById("popup").style.display = "flex";
+}
+
+function closePopup(){
+    document.getElementById("popup").style.display = "none";
+}
+
+render();
+
+</script>
+
+
+
+                <script></script>
+            
+        
+    </body>
